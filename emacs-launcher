@@ -1,0 +1,6 @@
+#!/bin/sh
+# Pop up the Emacs app launcher (my/app-launcher-frame in ~/.config/emacs/init.el).
+# Falls back to starting the Emacs server if it isn't running.
+exec emacsclient --alternate-editor="" -c \
+  -F '((name . "emacs-launcher") (title . "Emacs Launcher") (minibuffer . only) (width . 90) (height . 14) (undecorated . t) (internal-border-width . 12))' \
+  -e '(my/app-launcher-frame)' >/dev/null

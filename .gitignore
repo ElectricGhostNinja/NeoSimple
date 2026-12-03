@@ -1,0 +1,23 @@
+# Installed packages and native-compiled code: rebuilt on first start
+/elpa/
+/eln-cache/
+/tree-sitter/
+/transient/
+/auto-save-list/
+/url/
+
+# Personal state: history, recent files, cursor positions, note index
+/history
+/recentf.eld
+/places.eld
+/savehist
+/org-roam.db
+/bookmarks
+
+# Backups
+*.bak-*
+*~
+\#*\#
+
+# Mail accounts (personal addresses)
+/init-mail.el
