@@ -52,12 +52,24 @@
   (pixel-scroll-precision-mode 1)
   (add-hook 'before-save-hook #'delete-trailing-whitespace))
 
-;; Font: change the family/size to taste ("Family-11" = 11pt).
-;; Must be a monospace family that is installed (see `fc-list :spacing=mono family');
-;; plain "JetBrains Mono" is not installed here, only the Nerd Font build.
-;; Set through `default-frame-alist' so it also applies to frames opened by
-;; `emacsclient -c' from the daemon, which has no graphical frame at startup.
-(add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font-11"))
+;; Font: the first installed family in this list is used, so the config also
+;; works on a machine without JetBrains Mono. Height 110 = 11pt.
+;; Installed monospace families: fc-list :spacing=mono family
+(defvar my/font-families
+  '("JetBrainsMono Nerd Font" "JetBrains Mono" "DejaVu Sans Mono" "Liberation Mono")
+  "Preferred monospace fonts, best first.")
+
+(defun my/set-font (&optional frame)
+  "Use the first installed font in `my/font-families' on graphical frames.
+Runs for every new frame too, so frames from `emacsclient -c' get it."
+  (let ((frame (or frame (selected-frame))))
+    (when (display-graphic-p frame)
+      (when-let* ((family (seq-find (lambda (f) (find-font (font-spec :family f) frame))
+                                    my/font-families)))
+        (set-face-attribute 'default nil :family family :height 110)))))
+
+(my/set-font)
+(add-hook 'after-make-frame-functions #'my/set-font)
 
 ;; Pick up PATH from your shell when Emacs is launched from a desktop menu,
 ;; so it can find rust-analyzer, gopls, etc.
@@ -80,8 +92,18 @@
 (add-to-list 'custom-theme-load-path (locate-user-emacs-file "themes"))
 (load-theme 'noctalia t)
 
-;; Icons for the modeline. First run only: M-x nerd-icons-install-fonts
-(use-package nerd-icons)
+;; Icons for the modeline and start screen. On a machine without the icon
+;; font, it is downloaded to ~/.local/share/fonts the first time a graphical
+;; frame opens.
+(use-package nerd-icons
+  :config
+  (defun my/nerd-icons-ensure-font (&optional frame)
+    (let ((frame (or frame (selected-frame))))
+      (when (and (display-graphic-p frame)
+                 (not (find-font (font-spec :family nerd-icons-font-family) frame)))
+        (nerd-icons-install-fonts t))))
+  (my/nerd-icons-ensure-font)
+  (add-hook 'after-make-frame-functions #'my/nerd-icons-ensure-font))
 
 (use-package doom-modeline
   :init (doom-modeline-mode 1)
